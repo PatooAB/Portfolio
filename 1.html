@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hypercar Wiki</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0a0a0a;
+      --bg-card:     #181818;
+      --text:        #e0e0e0;
+      --text-muted:  #888;
+      --gold:        #c9a000;
+      --gold-dim:    #a07800;
+      --border:      #2a2a2a;
+      --sidebar-w:   210px;
+      --header-h:    60px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────── */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: #0d0d0d;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      z-index: 200;
+    }
+
+    .site-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .site-title span {
+      color: var(--text);
+      font-weight: 300;
+    }
+
+    /* ── LANG TOGGLE ────────────────────────────────────── */
+    .lang-toggle {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 3px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { color: var(--gold); background: rgba(201,160,0,0.08); }
+    .lang-sep { color: var(--border); font-size: 0.75rem; user-select: none; }
+
+    /* ── LAYOUT ─────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      padding-top: var(--header-h);
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      background: #0d0d0d;
+      border-right: 1px solid var(--border);
+      padding: 20px 0 28px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-home {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 22px 16px;
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+      transition: color 0.2s;
+      border-left: 3px solid transparent;
+    }
+
+    .sidebar-home:hover { color: var(--text); }
+    .sidebar-home.active { color: var(--gold); border-left-color: var(--gold); }
+
+    .sidebar.on-home .sidebar-title,
+    .sidebar.on-home nav { display: none; }
+
+    .sidebar-title {
+      font-size: 0.62rem;
+      letter-spacing: 0.25em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 0 22px 14px;
+      margin-bottom: 4px;
+    }
+
+    .brand-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 8px;
+      gap: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-left: 3px solid transparent;
+      transition: color 0.2s, background 0.2s, border-color 0.2s;
+      cursor: pointer;
+    }
+
+    .brand-link:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .brand-link.active {
+      color: var(--gold);
+      border-left-color: var(--gold);
+      background: rgba(201,160,0,0.06);
+    }
+
+    .brand-logo {
+      height: 50px;
+      width: auto;
+      max-width: 120px;
+      object-fit: contain;
+      flex-shrink: 0;
+      display: block;
+      opacity: 0.9;
+    }
+
+    .brand-logo.invert { filter: brightness(0) invert(1); }
+
+    /* ── CONTENT AREA ───────────────────────────────────── */
+    .content { flex: 1; min-width: 0; }
+
+    /* ── VIEW SYSTEM ────────────────────────────────────── */
+    .view { display: none; }
+
+    .view.active {
+      display: block;
+      animation: viewIn 0.28s ease;
+    }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HOME VIEW ──────────────────────────────────────── */
+    #view-home {
+      min-height: calc(100vh - var(--header-h));
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 44px;
+    }
+
+    #view-home.active { display: flex; }
+
+    .home-prompt {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .home-eyebrow {
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .home-heading {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.1;
+    }
+
+    .home-heading span { color: var(--gold); }
+
+    .home-sub {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .home-tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 22px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    @media (max-width: 780px) {
+      .home-tiles { grid-template-columns: 1fr; }
+      #view-home  { padding: 36px 20px; }
+    }
+
+    .home-tile {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 36px 24px 28px;
+      cursor: pointer;
+      transition: border-color 0.22s, background 0.22s, transform 0.22s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0;
+    }
+
+    .home-tile:hover {
+      border-color: var(--gold-dim);
+      background: rgba(201,160,0,0.04);
+      transform: translateY(-3px);
+    }
+
+    /* gold corners */
+    .home-tile::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px;
+      width: 20px; height: 20px;
+      border-top: 2px solid var(--gold);
+      border-left: 2px solid var(--gold);
+      pointer-events: none;
+    }
+
+    .home-tile::after {
+      content: '';
+      position: absolute;
+      top: -1px; right: -1px;
+      width: 20px; height: 20px;
+      border-top: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+      pointer-events: none;
+    }
+
+    .home-tile-corners { position: absolute; inset: 0; pointer-events: none; }
+
+    .home-tile-corners::before {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: -1px;
+      width: 20px; height: 20px;
+      border-bottom: 2px solid var(--gold);
+      border-left: 2px solid var(--gold);
+    }
+
+    .home-tile-corners::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; right: -1px;
+      width: 20px; height: 20px;
+      border-bottom: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+    }
+
+    .home-tile-logo {
+      height: 52px;
+      width: auto;
+      max-width: 130px;
+      object-fit: contain;
+      margin-bottom: 20px;
+    }
+
+    .home-tile-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .home-tile-origin {
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .home-tile-divider {
+      width: 32px;
+      height: 1px;
+      background: var(--border);
+      margin: 0 auto 16px;
+    }
+
+    .home-tile-count {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .home-tile-cta {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .home-tile:hover .home-tile-cta { color: var(--gold); }
+
+    .cta-arrow {
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+
+    .home-tile:hover .cta-arrow { transform: translateX(4px); }
+
+    /* ── BACK BUTTON ────────────────────────────────────── */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      margin-bottom: 36px;
+      transition: color 0.18s;
+      font-family: inherit;
+    }
+
+    .back-btn:hover { color: var(--gold); }
+
+    /* ── BRAND PAGE ─────────────────────────────────────── */
+    .brand-page {
+      padding: 48px 44px;
+    }
+
+    @media (max-width: 680px) {
+      .brand-page { padding: 32px 20px; }
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding-bottom: 18px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .brand-header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0;
+      width: 56px; height: 2px;
+      background: var(--gold);
+    }
+
+    .brand-header-logo {
+      height: 50px;
+      width: auto;
+      max-width: 120px;
+      object-fit: contain;
+      flex-shrink: 0;
+      display: block;
+      opacity: 0.9;
+    }
+
+    .brand-header-logo.invert { filter: brightness(0) invert(1); }
+
+    .section-eyebrow {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .cars-list {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* ── CAR CARD ───────────────────────────────────────── */
+    .card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 28px;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px;
+      width: 22px; height: 22px;
+      border-top: 2px solid var(--gold);
+      border-left: 2px solid var(--gold);
+      pointer-events: none;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: -1px; right: -1px;
+      width: 22px; height: 22px;
+      border-top: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+      pointer-events: none;
+    }
+
+    .card-corners { position: absolute; inset: 0; pointer-events: none; }
+
+    .card-corners::before {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: -1px;
+      width: 22px; height: 22px;
+      border-bottom: 2px solid var(--gold);
+      border-left: 2px solid var(--gold);
+    }
+
+    .card-corners::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; right: -1px;
+      width: 22px; height: 22px;
+      border-bottom: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+    }
+
+    .card-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 22px;
+    }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .card-body { grid-template-columns: 1fr; }
+    }
+
+    /* ── CAR IMAGE ──────────────────────────────────────── */
+    .car-image-wrap {
+      aspect-ratio: 16 / 9;
+      background: #111;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .car-image-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .car-image-wrap:hover img { transform: scale(1.04); }
+
+    .img-placeholder {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .img-placeholder.show { display: flex; }
+
+    /* ── SPECS ──────────────────────────────────────────── */
+    .specs-table { display: flex; flex-direction: column; }
+
+    .spec-row {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spec-row:first-child { padding-top: 0; }
+    .spec-row:last-child  { border-bottom: none; padding-bottom: 0; }
+
+    .spec-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .spec-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .spec-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .unit {
+      font-size: 0.72rem;
+      color: #555;
+      font-weight: 400;
+    }
+
+    /* ── CLICKABLE SPEC ROWS ────────────────────────────── */
+    .spec-row.clickable {
+      cursor: pointer;
+      transition: background 0.18s;
+      border-radius: 4px;
+      margin: 0 -8px;
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
+    .spec-row.clickable:hover { background: rgba(201,160,0,0.07); }
+
+    .spec-row.clickable .spec-value::after {
+      content: ' ›';
+      font-size: 0.85rem;
+      color: var(--gold-dim);
+      opacity: 0;
+      transition: opacity 0.18s, transform 0.18s;
+      display: inline-block;
+      transform: translateX(-4px);
+    }
+
+    .spec-row.clickable:hover .spec-value::after {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+
+    /* ── AI SECTION ─────────────────────────────────────── */
+    .ai-section {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ai-output {
+      display: none;
+      padding: 15px 18px;
+      background: rgba(201,160,0,0.035);
+      border-left: 2px solid var(--gold-dim);
+      font-size: 0.87rem;
+      line-height: 1.75;
+      color: #aaa;
+    }
+
+    .ai-output.visible { display: block; }
+    .ai-output.err     { color: #e05555; border-left-color: #e05555; background: rgba(224,85,85,0.04); }
+
+    /* ── MODAL ───────────────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: #141414;
+      border: 1px solid var(--border);
+      max-width: 560px;
+      width: 100%;
+      padding: 36px 34px 32px;
+      position: relative;
+      transform: scale(0.92) translateY(16px);
+      transition: transform 0.28s cubic-bezier(0.34,1.3,0.64,1), opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px;
+      width: 20px; height: 20px;
+      border-top: 2px solid var(--gold);
+      border-left: 2px solid var(--gold);
+    }
+
+    .modal::after {
+      content: '';
+      position: absolute;
+      top: -1px; right: -1px;
+      width: 20px; height: 20px;
+      border-top: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+    }
+
+    .modal-corners { position: absolute; inset: 0; pointer-events: none; }
+
+    .modal-corners::before {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: -1px;
+      width: 20px; height: 20px;
+      border-bottom: 2px solid var(--gold);
+      border-left: 2px solid var(--gold);
+    }
+
+    .modal-corners::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; right: -1px;
+      width: 20px; height: 20px;
+      border-bottom: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+    }
+
+    .modal-tag {
+      font-size: 0.58rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body {
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: #b0b0b0;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 18px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 6px;
+      transition: color 0.15s;
+    }
+
+    .modal-close:hover { color: var(--text); }
+
+    /* ── SCROLLBAR ──────────────────────────────────────── */
+    ::-webkit-scrollbar             { width: 5px; }
+    ::-webkit-scrollbar-track       { background: var(--bg); }
+    ::-webkit-scrollbar-thumb       { background: #2e2e2e; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3e3e3e; }
+
+    /* ── INTRO ANIMATION ────────────────────────────────── */
+    #intro-layer {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease-out, visibility 0.6s;
+    }
+    #intro-layer.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .intro-logo {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text);
+      opacity: 0;
+      text-shadow: 0 0 30px rgba(201,160,0,0.4);
+      animation: introLogoIn 1.2s cubic-bezier(0.2, 1, 0.3, 1) both 0.1s;
+    }
+    .intro-logo span { color: var(--gold); font-weight: 300; }
+
+    .intro-line {
+      width: 0px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      box-shadow: 0 0 20px var(--gold);
+      margin-top: 24px;
+      opacity: 0;
+      animation: introLineIn 1s cubic-bezier(0.2, 1, 0.3, 1) forwards 0.4s;
+    }
+
+    @keyframes introLogoIn {
+      0% { opacity: 0; transform: scale(1.2); filter: blur(20px) brightness(3); letter-spacing: 0.5em; }
+      100% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); letter-spacing: 0.25em; }
+    }
+    @keyframes introLineIn {
+      to { width: 160px; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="intro-layer">
+    <div class="intro-logo">Hypercar <span>Wiki</span></div>
+    <div class="intro-line"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-title" id="home-title-btn">Hypercar <span>Wiki</span></div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <span class="lang-sep">|</span>
+      <button class="lang-btn" data-lang="it">IT</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar on-home">
+      <div class="sidebar-home active" id="sidebar-home-btn" data-goto="home">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z"/>
+          <polyline points="9 21 9 12 15 12 15 21"/>
+        </svg>
+        <span data-i18n="nav-home">Home</span>
+      </div>
+      <div class="sidebar-title" data-i18n="nav-brands">Brands</div>
+      <nav>
+        <div class="brand-link" data-goto="pagani">
+          <img class="brand-logo" style="height:38px;border-radius:50%"
+            src="pagani logo.png"
+            alt="Pagani" onerror="this.outerHTML='<svg width=&quot;38&quot; height=&quot;38&quot; viewBox=&quot;0 0 100 100&quot;><circle cx=&quot;50&quot; cy=&quot;50&quot; r=&quot;44&quot; fill=&quot;none&quot; stroke=&quot;#c9a000&quot; stroke-width=&quot;3&quot;/><text x=&quot;50&quot; y=&quot;67&quot; text-anchor=&quot;middle&quot; font-size=&quot;52&quot; font-weight=&quot;900&quot; fill=&quot;#c9a000&quot; font-family=&quot;Georgia,serif&quot;>P</text></svg>'">
+          Pagani
+        </div>
+        <div class="brand-link" data-goto="koenigsegg">
+          <img class="brand-logo invert" style="height:38px"
+            src="https://upload.wikimedia.org/wikipedia/commons/3/39/Koenigsegg_logo.svg"
+            alt="Koenigsegg" onerror="this.outerHTML='<svg width=&quot;32&quot; height=&quot;38&quot; viewBox=&quot;0 0 80 96&quot;><path d=&quot;M40 4 L76 18 L76 58 Q76 82 40 94 Q4 82 4 58 L4 18 Z&quot; fill=&quot;none&quot; stroke=&quot;#c9a000&quot; stroke-width=&quot;3&quot;/><text x=&quot;40&quot; y=&quot;66&quot; text-anchor=&quot;middle&quot; font-size=&quot;44&quot; font-weight=&quot;900&quot; fill=&quot;#c9a000&quot; font-family=&quot;Georgia,serif&quot;>K</text></svg>'">
+          Koenigsegg
+        </div>
+        <div class="brand-link" data-goto="bugatti">
+          <img class="brand-logo" style="height:30px"
+            src="https://upload.wikimedia.org/wikipedia/commons/6/60/Bugatti_logo.svg"
+            alt="Bugatti" onerror="this.outerHTML='<svg width=&quot;50&quot; height=&quot;30&quot; viewBox=&quot;0 0 130 80&quot;><ellipse cx=&quot;65&quot; cy=&quot;40&quot; rx=&quot;60&quot; ry=&quot;33&quot; fill=&quot;none&quot; stroke=&quot;#c9a000&quot; stroke-width=&quot;3&quot;/><text x=&quot;65&quot; y=&quot;52&quot; text-anchor=&quot;middle&quot; font-size=&quot;30&quot; font-weight=&quot;900&quot; fill=&quot;#c9a000&quot; font-family=&quot;Georgia,serif&quot; letter-spacing=&quot;5&quot;>EB</text></svg>'">
+          Bugatti
+        </div>
+        <div class="brand-link" data-goto="mclaren">
+          <img class="brand-logo" style="height:32px"
+            src="https://upload.wikimedia.org/wikipedia/commons/e/ed/McLaren_Automotive_logo.svg"
+            alt="McLaren" onerror="this.outerHTML='<svg width=&quot;38&quot; height=&quot;32&quot; viewBox=&quot;0 0 100 84&quot;><path d=&quot;M50 8 C20 8 4 28 4 42 C4 62 20 76 50 76 C80 76 96 62 96 42 C96 28 80 8 50 8Z&quot; fill=&quot;none&quot; stroke=&quot;#c9a000&quot; stroke-width=&quot;3&quot;/><text x=&quot;50&quot; y=&quot;56&quot; text-anchor=&quot;middle&quot; font-size=&quot;36&quot; font-weight=&quot;900&quot; fill=&quot;#c9a000&quot; font-family=&quot;Georgia,serif&quot;>M</text></svg>'">
+          McLaren
+        </div>
+        <div class="brand-link" data-goto="ferrari">
+          <img class="brand-logo invert" style="height:22px"
+            src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Ferrari_wordmark.svg"
+            alt="Ferrari" onerror="this.outerHTML='<svg width=&quot;50&quot; height=&quot;22&quot; viewBox=&quot;0 0 130 56&quot;><text x=&quot;65&quot; y=&quot;44&quot; text-anchor=&quot;middle&quot; font-size=&quot;38&quot; font-weight=&quot;900&quot; fill=&quot;#c9a000&quot; font-family=&quot;Georgia,serif&quot; letter-spacing=&quot;4&quot;>FERRARI</text></svg>'">
+          Ferrari
+        </div>
+      </nav>
+    </aside>
+
+    <div class="content">
+
+      <!-- ════════════════ HOME VIEW ════════════════ -->
+      <div class="view active" id="view-home">
+        <div class="home-prompt">
+          <p class="home-eyebrow" data-i18n="home-eyebrow">Hypercar Wiki</p>
+          <h2 class="home-heading" data-i18n-html="home-heading">Which brand do you<br>want to <span>explore?</span></h2>
+          <p class="home-sub" data-i18n="home-sub">Select a manufacturer below to browse their machines.</p>
+          <p style="margin-top:16px;font-size:0.85rem;color:#c9a000;letter-spacing:0.05em;" data-i18n="home-dev">This site is always in development — we take advice on the cars you want to see added here!</p>
+        </div>
+        <div class="home-tiles">
+
+          <div class="home-tile" data-goto="pagani">
+            <div class="home-tile-corners"></div>
+            <img class="home-tile-logo" style="border-radius:50%"
+              src="pagani logo.png"
+              alt="Pagani" onerror="this.style.display='none'">
+            <div class="home-tile-name">Pagani</div>
+            <div class="home-tile-origin" data-i18n="tile-origin-pagani">Modena, Italy &middot; Est. 1992</div>
+            <div class="home-tile-divider"></div>
+            <div class="home-tile-count" data-i18n="tile-count">2 Cars Listed</div>
+            <div class="home-tile-cta"><span data-i18n="tile-cta">Explore</span> <span class="cta-arrow">›</span></div>
+          </div>
+
+          <div class="home-tile" data-goto="koenigsegg">
+            <div class="home-tile-corners"></div>
+            <img class="home-tile-logo invert"
+              src="https://upload.wikimedia.org/wikipedia/commons/3/39/Koenigsegg_logo.svg"
+              alt="Koenigsegg" onerror="this.style.display='none'">
+            <div class="home-tile-name">Koenigsegg</div>
+            <div class="home-tile-origin" data-i18n="tile-origin-koenigsegg">&Auml;ngelholm, Sweden &middot; Est. 1994</div>
+            <div class="home-tile-divider"></div>
+            <div class="home-tile-count" data-i18n="tile-count">2 Cars Listed</div>
+            <div class="home-tile-cta"><span data-i18n="tile-cta">Explore</span> <span class="cta-arrow">›</span></div>
+          </div>
+
+          <div class="home-tile" data-goto="bugatti">
+            <div class="home-tile-corners"></div>
+            <img class="home-tile-logo"
+              src="https://upload.wikimedia.org/wikipedia/commons/6/60/Bugatti_logo.svg"
+              alt="Bugatti" onerror="this.style.display='none'">
+            <div class="home-tile-name">Bugatti</div>
+            <div class="home-tile-origin" data-i18n="tile-origin-bugatti">Molsheim, France &middot; Est. 1909</div>
+            <div class="home-tile-divider"></div>
+            <div class="home-tile-count" data-i18n="tile-count">2 Cars Listed</div>
+            <div class="home-tile-cta"><span data-i18n="tile-cta">Explore</span> <span class="cta-arrow">›</span></div>
+          </div>
+
+          <div class="home-tile" data-goto="mclaren">
+            <div class="home-tile-corners"></div>
+            <img class="home-tile-logo"
+              src="https://upload.wikimedia.org/wikipedia/commons/e/ed/McLaren_Automotive_logo.svg"
+              alt="McLaren" onerror="this.style.display='none'">
+            <div class="home-tile-name">McLaren</div>
+            <div class="home-tile-origin" data-i18n="tile-origin-mclaren">Woking, England &middot; Est. 1963</div>
+            <div class="home-tile-divider"></div>
+            <div class="home-tile-count" data-i18n="tile-count">2 Cars Listed</div>
+            <div class="home-tile-cta"><span data-i18n="tile-cta">Explore</span> <span class="cta-arrow">›</span></div>
+          </div>
+
+          <div class="home-tile" data-goto="ferrari">
+            <div class="home-tile-corners"></div>
+            <img class="home-tile-logo invert"
+              src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Ferrari_wordmark.svg"
+              alt="Ferrari" onerror="this.style.display='none'">
+            <div class="home-tile-name">Ferrari</div>
+            <div class="home-tile-origin" data-i18n="tile-origin-ferrari">Maranello, Italy &middot; Est. 1947</div>
+            <div class="home-tile-divider"></div>
+            <div class="home-tile-count" data-i18n="tile-count">2 Cars Listed</div>
+            <div class="home-tile-cta"><span data-i18n="tile-cta">Explore</span> <span class="cta-arrow">›</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ════════════════ PAGANI VIEW ════════════════ -->
+      <div class="view" id="view-pagani">
+        <div class="brand-page">
+          <button class="back-btn" data-goto="home">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M5 12l7-7M5 12l7 7"/></svg>
+            <span data-i18n="back-btn">All Brands</span>
+          </button>
+          <p class="section-eyebrow" data-i18n="eyebrow-pagani">Manufacturer &middot; Modena, Italy</p>
+          <div class="brand-header">
+            <img class="brand-header-logo" style="border-radius:50%"
+              src="pagani logo.png"
+              alt="Pagani logo">
+            <h2 class="section-title">Pagani</h2>
+          </div>
+
+          <div class="cars-list">
+
+            <!-- Huayra -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">Huayra &mdash; 2012</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/Pagani%2C_GIMS_2019%2C_Le_Grand-Saconnex_%28GIMS0023%29.jpg"
+                    alt="Pagani Huayra"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    Pagani Huayra
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="huayra-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">AMG 6.0 L Twin-Turbo V12</div>
+                    <div class="spec-sub">730 hp &nbsp;&middot;&nbsp; 1,000 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="huayra-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">RWD</div>
+                    <div class="spec-sub">7-speed single-clutch AMT (Xtrac)</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">&#8776; 383 km/h <span class="unit">/ 238 mph</span></div>
+                    <div class="spec-sub">0&ndash;100 km/h in approx. 3.3 s</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-huayra">The Huayra's cockpit is a theatre of obsessive detail — titanium bezels frame every instrument, each one machined to tolerances that would satisfy a Swiss watchmaker. Four gull-wing doors open to reveal a cabin draped in Alcantara and hand-stitched leather, with exposed carbon fibre weave catching the light at every angle. The centrepiece is an open-gate gear selector, a deliberate nod to the classic Italian sports cars that inspired Horacio Pagani's career. An eight-spoke steering wheel, wrapped in leather and polished aluminium, frames an analogue instrument cluster that tells you everything you need to know and nothing you don't — a philosophy of purposeful beauty that runs through every centimetre of this extraordinary machine.</div>
+              </div>
+            </div>
+
+            <!-- Utopia -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">Utopia &mdash; 2022</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/2022_Pagani_Utopia_(53877996868).jpg"
+                    alt="Pagani Utopia"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    Pagani Utopia
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="pagani-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">AMG 6.0 L Twin-Turbo V12</div>
+                    <div class="spec-sub">864 hp &nbsp;&middot;&nbsp; 1,100 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="pagani-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">RWD</div>
+                    <div class="spec-sub">Manual 7-speed or AMT gearbox</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">&#8776; 350 km/h <span class="unit">/ 217 mph</span></div>
+                    <div class="spec-sub">0&ndash;100 km/h in approx. 3.2 s</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-utopia">The Pagani Utopia's cockpit is a masterwork of bespoke Italian craftsmanship, where every surface is draped in the finest Poltrona Frau leather and punctuated by hand-machined aluminium and exposed carbon fibre. The dashboard is deliberately analog — a cluster of vintage-inspired gauges and polished toggle switches that pay homage to the golden age of motorsport while remaining perfectly legible at speed. Twin bucket seats, shaped with almost sculptural precision, cradle the occupant in hand-stitched hide, while a titanium gear selector sits in the centre console like a piece of fine jewellery. Every millimetre has been considered, every material chosen for both sensation and longevity — this is Horacio Pagani's obsession made physical.</div>
+              </div>
+            </div>
+
+          </div><!-- /cars-list -->
+        </div>
+      </div>
+
+      <!-- ════════════════ KOENIGSEGG VIEW ════════════════ -->
+      <div class="view" id="view-koenigsegg">
+        <div class="brand-page">
+          <button class="back-btn" data-goto="home">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M5 12l7-7M5 12l7 7"/></svg>
+            <span data-i18n="back-btn">All Brands</span>
+          </button>
+          <p class="section-eyebrow" data-i18n="eyebrow-koenigsegg">Manufacturer &middot; &Auml;ngelholm, Sweden</p>
+          <div class="brand-header">
+            <img class="brand-header-logo invert"
+              src="https://upload.wikimedia.org/wikipedia/commons/3/39/Koenigsegg_logo.svg"
+              alt="Koenigsegg logo">
+            <h2 class="section-title">Koenigsegg</h2>
+          </div>
+
+          <div class="cars-list">
+
+            <!-- CCX -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">CCX &mdash; 2006</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Koenigsegg_CCX_-_Flickr_-_Alexandre_Pr%C3%A9vot_%2811%29.jpg"
+                    alt="Koenigsegg CCX"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    Koenigsegg CCX
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="ccx-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">4.7 L Twin-Supercharged V8</div>
+                    <div class="spec-sub">806 hp (E85: 900 hp) &nbsp;&middot;&nbsp; 920 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="ccx-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">RWD</div>
+                    <div class="spec-sub">6-speed manual gearbox</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">&#8776; 395 km/h <span class="unit">/ 245 mph</span></div>
+                    <div class="spec-sub">0&ndash;100 km/h in approx. 3.2 s</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-ccx">The CCX's cockpit is stripped to pure function — a reflection of Koenigsegg's founding philosophy that nothing should exist in a racing machine unless it serves the driver. Carbon fibre is omnipresent: floor, dashboard, door panels, even the instrument bezels, all visible and unapologetic. The low, wrap-around dashboard houses analogue instruments and a precise cluster of toggle switches, each placed within reach without requiring the driver to leave the wheel. A compact gear lever rises from the transmission tunnel, offering direct mechanical engagement with the 6-speed gearbox. The CCX does not seduce with comfort — it demands commitment, and rewards those who give it entirely.</div>
+              </div>
+            </div>
+
+            <!-- Agera RS -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">Agera RS &mdash; 2015</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Koenigsegg_Agera_RS.JPG"
+                    alt="Koenigsegg Agera RS"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    Koenigsegg Agera RS
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="koenigsegg-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">5.0 L Twin-Turbo V8</div>
+                    <div class="spec-sub">1,160 hp (E85) &nbsp;&middot;&nbsp; 1,280 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="koenigsegg-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">RWD</div>
+                    <div class="spec-sub">7-speed dual-clutch transmission</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">457.5 km/h <span class="unit">/ 284.5 mph</span></div>
+                    <div class="spec-sub">World record &mdash; Nevada, Nov 2017</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-agera">Inside the Agera RS, Koenigsegg has created a cockpit that feels less like a car interior and more like a hand-tailored suit — perfectly fitted, unerringly purposeful, and built from materials that aerospace engineers would envy. Every surface is finished in customer-specified Alcantara and leather, while polished carbon fibre panels remind you that the structure surrounding you was laid by hand, fibre by fibre. The minimalist dashboard presents a bespoke digital display and a tight cluster of machined aluminium switchgear, each control placed exactly where instinct says it should be. It is a cabin of radical intimacy — the driver sits so close to the mechanical heart of the car that the boundary between man and machine dissolves entirely.</div>
+              </div>
+            </div>
+
+          </div><!-- /cars-list -->
+        </div>
+      </div>
+
+      <!-- ════════════════ BUGATTI VIEW ════════════════ -->
+      <div class="view" id="view-bugatti">
+        <div class="brand-page">
+          <button class="back-btn" data-goto="home">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M5 12l7-7M5 12l7 7"/></svg>
+            <span data-i18n="back-btn">All Brands</span>
+          </button>
+          <p class="section-eyebrow" data-i18n="eyebrow-bugatti">Manufacturer &middot; Molsheim, France</p>
+          <div class="brand-header">
+            <img class="brand-header-logo"
+              src="https://upload.wikimedia.org/wikipedia/commons/6/60/Bugatti_logo.svg"
+              alt="Bugatti logo">
+            <h2 class="section-title">Bugatti</h2>
+          </div>
+
+          <div class="cars-list">
+
+            <!-- Veyron -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">Veyron 16.4 Super Sport &mdash; 2010</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bugatti_Veyron_16.4_Super_Sport_(31038660761).jpg"
+                    alt="Bugatti Veyron Super Sport"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    Bugatti Veyron Super Sport
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="bugatti-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">8.0 L Quad-Turbo W16</div>
+                    <div class="spec-sub">1,200 hp &nbsp;&middot;&nbsp; 1,500 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="bugatti-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">AWD</div>
+                    <div class="spec-sub">7-speed dual-clutch DSG</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">431 km/h <span class="unit">/ 268 mph</span></div>
+                    <div class="spec-sub">Guinness record &mdash; production car, 2010</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-veyron">The Bugatti Veyron's interior represents French grand luxe at its most unapologetic, with hand-selected horsehide leather, polished aluminium inlays, and lacquered trim panels that Bugatti's Atelier team will specify in virtually any combination the owner desires — a process overseen with museum-level precision. The sweeping dashboard curves from door to door in a single elegant arc, housing an analogue speedometer calibrated to 420 km/h alongside a full suite of auxiliary gauges, all framed in machined metal bezels that catch the light like fine silverware. Two deeply bolstered sport seats envelop driver and passenger in upholstery so supple it borders on decadent, while the aluminium-dominated centre console is executed with a precision that feels more Swiss watchmaker than automotive. It is opulence at 431 km/h — proof that Bugatti considers excess not a sin, but an art form.</div>
+              </div>
+            </div>
+
+            <!-- Chiron -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">Chiron &mdash; 2016</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/1/18/Bugatti_Chiron_1.jpg"
+                    alt="Bugatti Chiron"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    Bugatti Chiron
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="chiron-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">8.0 L Quad-Turbo W16</div>
+                    <div class="spec-sub">1,500 hp &nbsp;&middot;&nbsp; 1,600 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="chiron-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">AWD</div>
+                    <div class="spec-sub">7-speed dual-clutch DSG</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">420 km/h <span class="unit">/ 261 mph</span></div>
+                    <div class="spec-sub">Electronically limited &mdash; 0&ndash;100 in 2.4 s</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-chiron">The Chiron's cabin is Bugatti's finest expression of the "Art de Vivre" philosophy — a space that fuses the precision of a Swiss movement with the opulence of a French maison. The horseshoe-shaped centre console, finished in polished aluminium, sweeps from dashboard to rear in one fluid, unbroken gesture. Leather — sourced from up to 16 individual hides — covers nearly every surface, with over 17 metres of hand-stitched seams visible throughout the interior. The driver faces a digital central display flanked by analogue dials, while the seat, developed in partnership with Recaro, can be adjusted to a degree of precision that borders on surgical. This is what 1,500 hp feels like when dressed in couture.</div>
+              </div>
+            </div>
+
+          </div><!-- /cars-list -->
+        </div>
+      </div>
+
+      <!-- ════════════════ MCLAREN VIEW ════════════════ -->
+      <div class="view" id="view-mclaren">
+        <div class="brand-page">
+          <button class="back-btn" data-goto="home">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M5 12l7-7M5 12l7 7"/></svg>
+            <span data-i18n="back-btn">All Brands</span>
+          </button>
+          <p class="section-eyebrow" data-i18n="eyebrow-mclaren">Manufacturer &middot; Woking, England</p>
+          <div class="brand-header">
+            <img class="brand-header-logo"
+              src="https://upload.wikimedia.org/wikipedia/commons/e/ed/McLaren_Automotive_logo.svg"
+              alt="McLaren logo">
+            <h2 class="section-title">McLaren</h2>
+          </div>
+
+          <div class="cars-list">
+
+            <!-- F1 -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">F1 &mdash; 1992</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/1/16/1996_McLaren_F1_Chassis_No_63_6.1_Front.jpg"
+                    alt="McLaren F1"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    McLaren F1
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="f1-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">BMW S70/2 6.1 L NA V12</div>
+                    <div class="spec-sub">627 hp &nbsp;&middot;&nbsp; 651 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="f1-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">RWD</div>
+                    <div class="spec-sub">6-speed manual gearbox</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">386 km/h <span class="unit">/ 240 mph</span></div>
+                    <div class="spec-sub">World record &mdash; Ehra-Lessien, 1998</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-f1">The McLaren F1's cabin is the work of designer Peter Stevens and ergonomics engineer Ron Ayers — a space built around a single obsession: the driver. A central driving position places the pilot equidistant from both door sills, with two passenger seats set slightly behind and to each side, a layout borrowed directly from Formula 1 philosophy. The entire interior is lined in bespoke Connolly leather and Wilton carpet, with a dashboard so driver-focused that every switch falls naturally to hand. Gordon Murray famously heat-lined the engine bay with gold foil for its thermal properties — and the same obsessive attention to material and detail permeates every surface the driver touches. Nothing is there by accident. Nothing is there without purpose.</div>
+              </div>
+            </div>
+
+            <!-- P1 -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">P1 &mdash; 2013</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/c/c8/McLaren_P1.jpg"
+                    alt="McLaren P1"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    McLaren P1
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="p1-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">3.8 L TT V8 + Electric Motor</div>
+                    <div class="spec-sub">903 hp combined &nbsp;&middot;&nbsp; 900 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="p1-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">RWD</div>
+                    <div class="spec-sub">7-speed SSG dual-clutch</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">350 km/h <span class="unit">/ 217 mph</span></div>
+                    <div class="spec-sub">Electronically limited &mdash; 0&ndash;100 in 2.8 s</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-p1">The P1's cabin distils the essence of McLaren's Formula 1 heritage into a road car with remarkable precision — everything is carbon fibre, alcantara, and polished aluminium, arranged not for show but for function. The low seating position places the driver deep within the MonoCage carbon tub, with a steering wheel derived directly from the McLaren MP4-series race cars: flat-bottomed, festooned with switches, and sized to clear the driver's thighs. An IRIS infotainment screen sits centrally, but it is secondary — the real communication happens through a digital instrument cluster that reconfigures itself between road and Race modes. In Race mode the suspension lowers, the active rear wing rises to generate 600 kg of downforce, and the cabin strips itself of distraction. The P1 does not ask you to sit in it. It asks you to wear it.</div>
+              </div>
+            </div>
+
+          </div><!-- /cars-list -->
+        </div>
+      </div>
+
+      <!-- ════════════════ FERRARI VIEW ════════════════ -->
+      <div class="view" id="view-ferrari">
+        <div class="brand-page">
+          <button class="back-btn" data-goto="home">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M5 12l7-7M5 12l7 7"/></svg>
+            <span data-i18n="back-btn">All Brands</span>
+          </button>
+          <p class="section-eyebrow" data-i18n="eyebrow-ferrari">Manufacturer &middot; Maranello, Italy</p>
+          <div class="brand-header">
+            <img class="brand-header-logo invert"
+              src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Ferrari_wordmark.svg"
+              alt="Ferrari logo">
+            <h2 class="section-title">Ferrari</h2>
+          </div>
+
+          <div class="cars-list">
+
+            <!-- 250 GTO -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">250 GTO &mdash; 1962</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/c/c8/1963_Ferrari_250_GTO_%28chassis_4153GT%29_2.95.jpg"
+                    alt="Ferrari 250 GTO"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    Ferrari 250 GTO
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="gto-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">Colombo 3.0 L NA V12</div>
+                    <div class="spec-sub">300 hp &nbsp;&middot;&nbsp; ~270 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="gto-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">RWD</div>
+                    <div class="spec-sub">5-speed manual Tipo 508</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">&#8776; 280 km/h <span class="unit">/ 174 mph</span></div>
+                    <div class="spec-sub">Race-derived &mdash; Le Mans, Targa Florio, Tour de France</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-gto">The 250 GTO's cabin makes no concession to comfort — a raw, riveted aluminium shell hosts the bare essentials of competition: a large-diameter Nardi steering wheel, a polished aluminium gear lever rising from a simple open gate, and a binnacle housing only the instruments the driver needs and nothing else. The seats are thin, body-hugging buckets trimmed in leather, bolted directly to the floor; there is no insulation, no sound deadening, no carpet worth speaking of. The smell is of warm metal, fuel, and oil — the honest scent of a machine built entirely for the racetrack but granted dispensation to use the road. Fewer than 39 were built, and the intimacy of this cockpit is the reason every surviving example is considered one of the most important automobiles ever created.</div>
+              </div>
+            </div>
+
+            <!-- LaFerrari -->
+            <div class="card">
+              <div class="card-corners"></div>
+              <div class="card-name">LaFerrari &mdash; 2013</div>
+              <div class="card-body">
+                <div class="car-image-wrap">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/LaFerrari_in_Beverly_Hills_%2814563979888%29.jpg"
+                    alt="Ferrari LaFerrari"
+                    onerror="this.style.display='none';this.nextElementSibling.classList.add('show')">
+                  <div class="img-placeholder">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                      <path d="M19 17H5a2 2 0 0 1-2-2v-3l3-4h8l3 4v3a2 2 0 0 1-2 2z"/>
+                      <circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>
+                    </svg>
+                    Ferrari LaFerrari
+                  </div>
+                </div>
+                <div class="specs-table">
+                  <div class="spec-row clickable" data-modal="laferrari-engine">
+                    <div class="spec-label" data-i18n="spec-engine">Engine</div>
+                    <div class="spec-value">6.3 L NA V12 + HY-KERS</div>
+                    <div class="spec-sub">963 hp combined &nbsp;&middot;&nbsp; ~900 Nm torque</div>
+                  </div>
+                  <div class="spec-row clickable" data-modal="laferrari-trans">
+                    <div class="spec-label" data-i18n="spec-traction">Traction</div>
+                    <div class="spec-value">RWD</div>
+                    <div class="spec-sub">7-speed F1 dual-clutch DCT</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-label" data-i18n="spec-maxspeed">Max Speed</div>
+                    <div class="spec-value">&gt;350 km/h <span class="unit">/ 217 mph</span></div>
+                    <div class="spec-sub">0&ndash;100 km/h in under 3.0 s</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-section">
+                <div class="ai-output visible" data-i18n-html="ai-laferrari">The LaFerrari's cabin arrives at a precise crossroads between racing machine and luxury object — carbon fibre is everywhere, yes, but so is the finest Alcantara, stitched with a precision that Ferrari's Atelier di Personalizzazione obsesses over for each individual car. The driving position is supine, almost recumbent, placing the driver low and close to the road as in a Formula 1 car, with a fixed steering wheel and adjustable pedals — the driver fits the car, not the other way around. A fully digital instrument cluster curves to follow the steering wheel's sweep, reconfiguring itself between Strada, Sport, Race, and the fully unleashed eSP modes. The steering wheel itself is an object of extraordinary complexity — carbon fibre shift paddles, the manettino dial, hybrid system controls, and Ferrari's signature yellow starter button all within millimetres of the driver's thumbs. This is the distillation of sixty years of Formula 1 engineering, made driveable.</div>
+              </div>
+            </div>
+
+          </div><!-- /cars-list -->
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /layout -->
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modal">
+      <div class="modal-corners"></div>
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      <div class="modal-tag" id="modal-tag"></div>
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-sub" id="modal-sub"></div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // ── Intro Animation ──────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        document.getElementById('intro-layer').classList.add('hidden');
+      }, 2100);
+    });
+
+    // ── View Router ──────────────────────────────────────────────────
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + id);
+      if (!target) return;
+      target.classList.add('active');
+      window.scrollTo(0, 0);
+
+      // sidebar active state
+      document.querySelectorAll('.brand-link').forEach(l => l.classList.remove('active'));
+      document.getElementById('sidebar-home-btn').classList.remove('active');
+      const sidebar = document.querySelector('.sidebar');
+      if (id === 'home') {
+        document.getElementById('sidebar-home-btn').classList.add('active');
+        sidebar.classList.add('on-home');
+      } else {
+        const link = document.querySelector(`.brand-link[data-goto="${id}"]`);
+        if (link) link.classList.add('active');
+        sidebar.classList.remove('on-home');
+      }
+
+      // update hash
+      history.pushState(null, '', id === 'home' ? '#' : '#' + id);
+    }
+
+    // clicks on data-goto elements (tiles, back buttons, sidebar links, home btn)
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-goto]');
+      if (el && !el.closest('.modal-backdrop')) {
+        showView(el.dataset.goto);
+      }
+    });
+
+    // site title → home
+    document.getElementById('home-title-btn').addEventListener('click', () => showView('home'));
+
+    // browser back/forward
+    window.addEventListener('popstate', () => {
+      const hash = location.hash.replace('#', '') || 'home';
+      const id = document.getElementById('view-' + hash) ? hash : 'home';
+      showView(id);
+    });
+
+    // initial load
+    const initHash = location.hash.replace('#', '');
+    if (initHash && document.getElementById('view-' + initHash)) {
+      showView(initHash);
+    }
+  </script>
+
+  <script>
+    // ── Modal data ───────────────────────────────────────────────────
+    const MODAL_DATA = {
+      en: {
+      'pagani-engine': {
+        tag: 'Pagani Utopia · Engine',
+        title: 'AMG 6.0 L Twin-Turbo V12',
+        sub: '864 hp · 1,100 Nm · Hand-assembled in Affalterbach',
+        body: 'The heart of the Utopia is a hand-assembled Mercedes-AMG 6.0-litre twin-turbocharged V12, derived from the legendary M120 block, bored and stroked to its absolute limits. Twin Garrett turbochargers force-feed compressed air into 12 hand-polished combustion chambers, each unit balanced to aircraft tolerances and signed by the AMG technician who built it. Unlike modern downsized engines chasing efficiency figures, this V12 was chosen by Horacio Pagani for its operatic character — power delivered not in calculated bursts, but in a single surging wave that climbs without drama to the redline. It is an engine you hear, feel, and remember.'
+      },
+      'pagani-trans': {
+        tag: 'Pagani Utopia · Transmission',
+        title: 'Manual 7-speed / AMT Gearbox',
+        sub: 'Open-gate manual or paddle-shift AMT · Billet aluminium gate',
+        body: 'Pagani offers the Utopia with a choice that almost no other hypercar manufacturer dares to make: a traditional open-gate manual gearbox or a 7-speed automated manual transmission. The manual version features a bespoke shift gate machined from solid aluminium billet — each slot polished by hand, each engagement requiring the driver to physically guide a titanium lever through its path. The AMT variant shares the same mechanical architecture but adds paddle-shift actuation for those who want precision without a clutch pedal. Both are philosophical statements: in an era of dual-clutch automatics, Pagani believes the driver must remain in the conversation.'
+      },
+      'koenigsegg-engine': {
+        tag: 'Koenigsegg Agera RS · Engine',
+        title: '5.0 L Twin-Turbo V8',
+        sub: '1,160 hp on E85 · 1,280 Nm · Entirely in-house designed',
+        body: 'Unlike most hypercar manufacturers who source engines externally, Koenigsegg designed and builds this 5.0-litre twin-turbocharged V8 entirely in-house — a point of enormous engineering pride. On E85 biofuel it produces 1,160 hp; even on standard 95-octane petrol the figure reaches 1,011 hp. Proprietary variable geometry turbochargers eliminate lag almost completely, while a dry-sump lubrication system keeps oil pressure stable through corners that would starve a conventional wet-sump unit. The flat-plane crankshaft gives it the high-revving shriek of a race engine, spinning beyond 8,000 rpm — extraordinary for any forced-induction unit at this displacement.'
+      },
+      'koenigsegg-trans': {
+        tag: 'Koenigsegg Agera RS · Transmission',
+        title: '7-Speed Dual-Clutch',
+        sub: 'In-house developed · Carbon fibre driveshaft · Sub-millisecond shifts',
+        body: 'Koenigsegg developed their 7-speed dual-clutch transmission entirely in-house — compact enough to fit within the Agera\'s tight mid-engine architecture where no off-the-shelf unit would survive the torque loads involved. Dual-clutch systems pre-select the next gear while the current one remains engaged, enabling gear changes measured in milliseconds — far beyond any human operating a manual. A hollow carbon fibre driveshaft reduces rotating mass, while the gearbox integrates directly with the engine\'s torque management system, executing precise throttle blips or lifts on each change to keep the chassis balanced and the rear tyres in check.'
+      },
+      'bugatti-engine': {
+        tag: 'Bugatti Veyron 16.4 SS · Engine',
+        title: '8.0 L Quad-Turbo W16',
+        sub: '1,200 hp · 1,500 Nm · 10 radiators · 16 cylinders',
+        body: 'The Veyron Super Sport\'s W16 is one of the most complex combustion engines ever put into series production. A W16 is effectively two narrow-angle V8 engines sharing a single crankshaft — 16 cylinders packed into a block barely larger than a conventional V12. Four turbochargers force air through intercoolers and into 64 valves to produce 1,200 hp and 1,500 Nm of torque. Managing the thermal load requires 10 separate radiators. At full throttle the engine consumes fuel at roughly 125 litres per 100 km, emptying the 100-litre tank in approximately 12 minutes. It was built not because it was sensible, but because Bugatti wanted to prove it was possible.'
+      },
+      'huayra-engine': {
+        tag: 'Pagani Huayra · Engine',
+        title: 'AMG 6.0 L Twin-Turbo V12',
+        sub: '730 hp · 1,000 Nm · Hand-built in Affalterbach',
+        body: 'The Huayra uses the same Mercedes-AMG M158 6.0-litre twin-turbocharged V12 found across the Pagani family, though tuned here to 730 hp and 1,000 Nm. Each engine is assembled by hand at AMG\'s Affalterbach facility under the "one man, one engine" philosophy — a single master technician builds the entire unit from first bolt to last, signing their work on a plaque affixed to the cam cover. Pagani specified variable-geometry turbochargers to sharpen throttle response at lower revs, giving the Huayra a flexibility unusual for a car of this performance level. The result is an engine that can burble through city streets and detonate toward the horizon with equal conviction.'
+      },
+      'huayra-trans': {
+        tag: 'Pagani Huayra · Transmission',
+        title: '7-Speed Single-Clutch AMT',
+        sub: 'Xtrac unit · Paddle-shift · Titanium internals',
+        body: 'The Huayra uses a 7-speed single-clutch automated manual transmission built by Xtrac, the British motorsport transmission specialist whose gearboxes have featured in Formula 1 and Le Mans prototypes. Unlike a dual-clutch unit, a single-clutch AMT momentarily interrupts drive during each shift — a deliberate choice by Pagani, who felt the characteristic "snap" of each gear change added drama and feedback that a seamless DCT would remove. Titanium internals keep weight low, and the entire unit is calibrated by Pagani to match the V12\'s power delivery. Shift paddles behind the steering wheel allow the driver to take manual control; the car will not upshift on their behalf unless the rev limiter demands it.'
+      },
+      'ccx-engine': {
+        tag: 'Koenigsegg CCX · Engine',
+        title: '4.7 L Twin-Supercharged V8',
+        sub: '806 hp · 900 hp on E85 · Koenigsegg in-house built',
+        body: 'The CCX is powered by an in-house developed 4.7-litre V8 force-fed by twin superchargers — a configuration Koenigsegg chose over turbocharging to eliminate lag and deliver instant, linear thrust. On standard 91-octane pump fuel the engine produces 806 hp; switch to E85 biofuel and the output rises to 900 hp, with no mechanical changes required. The engine was specifically designed to run on bioethanol, giving the CCX a sustainability credential unusual for a car of this era. A dry-sump lubrication system allows the engine to be mounted extremely low, benefiting the centre of gravity, and the entire unit is considered one of the most thermally efficient naturally responsive V8s ever installed in a road car.'
+      },
+      'ccx-trans': {
+        tag: 'Koenigsegg CCX · Transmission',
+        title: '6-Speed Manual',
+        sub: 'In-house developed · Direct-drive · Titanium syncros',
+        body: 'At a time when most competitors were moving toward automated paddle-shift systems, Koenigsegg equipped the CCX with a traditional 6-speed manual gearbox — a decision driven by the desire to give the driver maximum mechanical connection to the car. The gearbox was developed in-house, with titanium synchronisers reducing weight and improving shift speed. The gate is precise and short-throw, demanding accurate inputs from the driver rather than tolerating imprecision. The clutch pedal itself requires substantial effort, a reminder that this is not a car built for convenience but for engagement. Each gear change in the CCX is a physical event, a transaction between driver and machine conducted entirely on the driver\'s terms.'
+      },
+      'chiron-engine': {
+        tag: 'Bugatti Chiron · Engine',
+        title: '8.0 L Quad-Turbo W16',
+        sub: '1,500 hp · 1,600 Nm · Four sequential turbochargers',
+        body: 'The Chiron inherits and significantly develops the W16 architecture from the Veyron, extracting 1,500 hp and 1,600 Nm from the same 8.0-litre block through a new four-turbcharger layout that operates in two sequential stages: at low revs two turbos spool up for immediate response; beyond 3,800 rpm all four engage simultaneously for the full power assault. Titanium connecting rods, new fuel injectors, and a revised cooling circuit allow the engine to sustain its peak output for extended periods — something the Veyron\'s unit could not always do. The result is 100 km/h from rest in 2.4 seconds and 200 km/h in 6.1 — numbers that, even a decade after launch, remain genuinely staggering.'
+      },
+      'chiron-trans': {
+        tag: 'Bugatti Chiron · Transmission',
+        title: '7-Speed Dual-Clutch DSG',
+        sub: 'Ricardo-developed · Handles 1,600 Nm · AWD with Torsen diff',
+        body: 'The Chiron uses a substantially revised version of the Ricardo-developed 7-speed dual-clutch DSG from the Veyron, re-engineered throughout to handle the additional torque of the new engine. The gearbox now manages 1,600 Nm — an increase of 100 Nm over its predecessor — through stronger clutch packs and revised software that can predict driver intent from steering, throttle, and brake inputs simultaneously. Power is distributed to all four wheels via a permanent AWD system with a Torsen centre differential, which splits torque front-to-rear passively based on grip demand. In normal driving the Chiron feels almost docile; press the "EB" button on the steering wheel and the gearbox recalibrates itself entirely, shrinking shift times and holding gears deeper into the powerband.'
+      },
+      'bugatti-trans': {
+        tag: 'Bugatti Veyron 16.4 SS · Transmission',
+        title: '7-Speed Dual-Clutch DSG',
+        sub: 'Ricardo-developed · ~110 kg · 150 ms shifts · AWD integration',
+        body: 'The Veyron\'s 7-speed dual-clutch DSG was developed by Ricardo Engineering specifically for this car — because no existing transmission in the world could survive the 1,500 Nm produced by the W16. The resulting unit weighs approximately 110 kg on its own and changes gears in around 150 milliseconds in Sport mode. Power exits the gearbox and feeds into a Haldex-based all-wheel-drive system with an electronically controlled centre differential, which continuously distributes torque between axles to keep over 1,200 hp manageable. Without this system, the Veyron would be undriveable. With it, the car set a Guinness World Record at 431 km/h.'
+      },
+      'f1-engine': {
+        tag: 'McLaren F1 · Engine',
+        title: 'BMW S70/2 6.1 L Naturally Aspirated V12',
+        sub: '627 hp · 651 Nm · No turbo, no supercharger — pure displacement',
+        body: 'Gordon Murray specified a naturally aspirated engine for the F1 because he believed forced induction would compromise the linear, predictable power delivery he wanted for his perfect road car. BMW Motorsport\'s Paul Rosche delivered the S70/2 — a 6.1-litre V12 producing 627 hp with a specific output of 100 hp per litre, unheard of for a road engine in 1992. The block is aluminium alloy, the heads feature four valves per cylinder, and the entire unit weighs just 266 kg — remarkable for a V12 of this displacement. With no turbo lag, no power surge, just clean, rising torque from idle to the 7,500 rpm redline, the BMW V12 is widely considered one of the greatest road car engines ever built.'
+      },
+      'f1-trans': {
+        tag: 'McLaren F1 · Transmission',
+        title: '6-Speed Manual',
+        sub: 'Transverse-mounted · Titanium shift rods · Driver-centred layout',
+        body: 'The F1\'s 6-speed manual gearbox is mounted transversely ahead of the rear axle, an arrangement that contributes to the car\'s near-perfect weight distribution. The gear lever sits to the right of the central driving seat, its short-throw gate machined to millimetre tolerances. There is no automated mode, no paddle-shift option — Gordon Murray considered these unnecessary distractions from what driving the F1 should feel like. The clutch pedal weight and throw are calibrated to give maximum feel at speed, rewarding a driver who understands the engine\'s powerband. Every shift is a deliberate act, and the gearbox responds to that deliberateness with mechanical precision that twenty years of subsequent progress has rarely improved upon.'
+      },
+      'p1-engine': {
+        tag: 'McLaren P1 · Engine',
+        title: '3.8 L Twin-Turbo V8 + Electric Motor',
+        sub: '903 hp combined · 900 Nm · IPAS hybrid system · Instant electric torque',
+        body: 'The P1\'s powertrain pairs McLaren\'s existing 3.8-litre twin-turbocharged M838T V8 — tuned here to 727 hp — with a 176 hp electric motor mounted between the engine and gearbox, for a combined system output of 903 hp. The electric motor, drawing from a 4.7 kWh lithium-ion battery pack, delivers its peak torque instantaneously, filling the gap between throttle input and turbo spool-up that any turbocharged engine inherently produces. The result is a powertrain with zero perceptible lag — just immediate, relentless thrust from any speed in any gear. The battery can be recharged via regenerative braking or a plug-in connection, and in EV-only mode the P1 can cover around 10 km on electric power alone — a strange and remarkable party trick for a 903 hp hypercar.'
+      },
+      'p1-trans': {
+        tag: 'McLaren P1 · Transmission',
+        title: '7-Speed Seamless Shift Gearbox (SSG)',
+        sub: 'McLaren-developed DCT · Sub-50ms shifts · Race-derived paddle actuation',
+        body: 'The P1 uses McLaren\'s Seamless Shift Gearbox — a 7-speed dual-clutch unit developed in-house and derived directly from the MP4-12C\'s transmission, but recalibrated for the additional torque of the hybrid powertrain. "Seamless" refers to the system\'s ability to execute gear changes without any detectable interruption in drive — the pre-selected gear engages before the current one fully disengages, creating a shift event measured in under 50 milliseconds. Carbon fibre paddles behind the steering wheel activate changes with the same tactile snap used in McLaren\'s Formula 1 cars, while the gearbox software integrates with the IPAS hybrid system to coordinate electric motor output during each shift, maintaining constant wheel torque throughout. In Race mode, the system holds gears to the limiter and refuses to automatically upshift — the driver is in absolute command.'
+      }
+      'gto-engine': {
+        tag: 'Ferrari 250 GTO \u00b7 Engine',
+        title: 'Colombo 3.0 L Naturally Aspirated V12',
+        sub: '300 hp \u00b7 ~270 Nm \u00b7 Six twin-choke Weber 38DCN carburettors',
+        body: 'The 250 GTO is powered by the legendary Colombo short-block V12, a 3.0-litre naturally aspirated unit derived directly from Ferrari\'s racing programme of the 1950s and \u201960s. Six twin-choke Weber 38DCN carburettors feed twelve cylinders arranged in a 60-degree V, each combustion chamber matched and ported by hand in Maranello. The result is 300 hp at 7,500 rpm \u2014 modest on paper, but produced with a linearity and throttle response that modern forced-induction engines can only approximate. The engine screams with an operatic intensity that has never been matched in road car history, hitting a peak at just under 8,000 rpm with a clarity of note that made it one of the defining sounds of 1960s motorsport. To hear it at full throttle is to understand why the 250 GTO is considered irreplaceable.'
+      },
+      'gto-trans': {
+        tag: 'Ferrari 250 GTO \u00b7 Transmission',
+        title: '5-Speed Manual Tipo 508',
+        sub: 'Open-gate \u00b7 Close-ratio \u00b7 Aluminium lever \u00b7 Pure mechanical engagement',
+        body: 'The 250 GTO uses a 5-speed close-ratio manual gearbox, the Tipo 508, developed by Ferrari\'s racing department. The open-gate shift mechanism \u2014 a characteristic of Ferrari racing cars of this era \u2014 exposes the selector forks and rods, requiring the driver to physically guide the lever between precisely defined positions. There is no synchromesh assistance on all gears; perfect rev-matching on downshifts is not a preference but a requirement, and the gearbox communicates every shift decision through the driver\'s palm with a mechanical directness that no modern transmission can replicate. In an era before electronics, before power assistance, this gearbox represented the state of the art \u2014 and it still does.'
+      },
+      'laferrari-engine': {
+        tag: 'Ferrari LaFerrari \u00b7 Engine',
+        title: '6.3 L NA V12 + HY-KERS Electric Motor',
+        sub: '963 hp combined \u00b7 ~900 Nm \u00b7 Revs to 9,250 rpm \u00b7 F1-derived KERS',
+        body: 'The LaFerrari\'s powertrain is Ferrari\'s most complex road car engineering project: an 800 hp 6.3-litre naturally aspirated V12 \u2014 the F140 FE \u2014 combined with an HY-KERS electric motor producing an additional 163 hp for a total of 963 hp, a figure Ferrari officially states as "over 963." The V12 descends directly from the Ferrari Enzo\'s engine but was breathed upon by the engineers who developed Ferrari\'s Formula 1 units: it revs to 9,250 rpm, higher than almost any other road car V12, with a power curve nearly flat from 5,000 rpm to the limiter. The HY-KERS system \u2014 derived directly from the KERS used in Ferrari\'s Grand Prix cars \u2014 charges under braking and delivers its electric torque exactly where the driver needs it, not as a fuel-saving measure but as a performance weapon.'
+      },
+      'laferrari-trans': {
+        tag: 'Ferrari LaFerrari \u00b7 Transmission',
+        title: '7-Speed F1 Dual-Clutch DCT',
+        sub: 'Getrag-sourced \u00b7 F1-derived logic \u00b7 Sub-100ms shifts \u00b7 e-Diff3',
+        body: 'The LaFerrari uses a 7-speed dual-clutch transmission developed with Getrag, calibrated with software derived from Ferrari\'s Formula 1 team and integrated into the car\'s Side Slip Angle Control system. The gearbox operates in four modes \u2014 Strada, Sport, Race, and ESC Off \u2014 each progressively removing electronic intervention and tightening shift response. In Race mode, shifts occur in well under 100 milliseconds and the system actively manages torque delivery to the rear wheels in coordination with the HY-KERS electric motor, the e-Diff3 electronic differential, and F1-Trac traction control. The integration is so complete that powertrain, chassis, and aerodynamics operate as a single system \u2014 the LaFerrari does not simply change gear, it reconfigures itself.'
+      }
+      }, // end en
+      it: {
+      'pagani-engine': {
+        tag: 'Pagani Utopia \u00b7 Motore',
+        title: 'AMG 6.0 L Biturbo V12',
+        sub: '864 cv \u00b7 1.100 Nm \u00b7 Assemblato a mano ad Affalterbach',
+        body: 'Il cuore dell\'Utopia \u00e8 un V12 biturbo da 6,0 litri Mercedes-AMG assemblato a mano, derivato dal leggendario blocco M120, portato ai suoi limiti assoluti di alesaggio e corsa. Due turbocompressori Garrett alimentano aria compressa in 12 camere di combustione lucidate a mano, ogni unit\u00e0 equilibrata con tolleranze aeronautiche e firmata dal tecnico AMG che l\'ha costruita. A differenza dei moderni motori downsized che inseguono dati di efficienza, questo V12 \u00e8 stato scelto da Horacio Pagani per il suo carattere operistico \u2014 potenza erogata non in raffiche calcolate, ma in un\'unica ondata impetuosa che sale senza dramma fino al regime limite. \u00c8 un motore che si sente, si percepisce e si ricorda.'
+      },
+      'pagani-trans': {
+        tag: 'Pagani Utopia \u00b7 Trasmissione',
+        title: 'Manuale 7 marce / AMT',
+        sub: 'Manuale a cancello aperto o AMT a palette \u00b7 Ghiera in alluminio billet',
+        body: 'Pagani offre l\'Utopia con una scelta che quasi nessun altro produttore di hypercar osa fare: un tradizionale cambio manuale a cancello aperto o una trasmissione automatizzata a 7 marce. La versione manuale presenta una ghiera del cambio su misura fresata da alluminio billet \u2014 ogni slot lucidato a mano, ogni innesto che richiede al pilota di guidare fisicamente una leva in titanio lungo il suo percorso. La variante AMT condivide la stessa architettura meccanica ma aggiunge l\'azionamento a palette per chi vuole precisione senza pedale della frizione. Entrambe sono dichiarazioni filosofiche: in un\'era di automatici a doppia frizione, Pagani crede che il pilota debba rimanere nella conversazione.'
+      },
+      'koenigsegg-engine': {
+        tag: 'Koenigsegg Agera RS \u00b7 Motore',
+        title: 'V8 Biturbo 5.0 L',
+        sub: '1.160 cv su E85 \u00b7 1.280 Nm \u00b7 Progettato interamente in casa',
+        body: 'A differenza della maggior parte dei produttori di hypercar che si riforniscono di motori esternamente, Koenigsegg ha progettato e costruisce interamente in casa questo V8 biturbo da 5,0 litri \u2014 un punto di enorme orgoglio ingegneristico. Su biocarburante E85 produce 1.160 cv; anche con benzina standard da 95 ottani il dato raggiunge 1.011 cv. I turbocompressori proprietari a geometria variabile eliminano quasi completamente il turbo lag, mentre un sistema di lubrificazione a carter secco mantiene la pressione dell\'olio stabile nelle curve che affamerebbero un\'unit\u00e0 tradizionale a carter umido. L\'albero a gomiti a piano piatto gli conferisce il sibilo ad alto numero di giri di un motore da corsa, girando oltre gli 8.000 giri/min \u2014 straordinario per qualsiasi unit\u00e0 sovralimentata a questo regime.'
+      },
+      'koenigsegg-trans': {
+        tag: 'Koenigsegg Agera RS \u00b7 Trasmissione',
+        title: 'Doppia Frizione 7 marce',
+        sub: 'Sviluppata in casa \u00b7 Albero in carbonio \u00b7 Cambi in millisecondi',
+        body: 'Koenigsegg ha sviluppato interamente in casa la trasmissione a doppia frizione a 7 marce \u2014 abbastanza compatta da adattarsi alla stretta architettura mid-engine dell\'Agera, dove nessuna unit\u00e0 standard sarebbe sopravvissuta ai carichi di coppia coinvolti. I sistemi a doppia frizione preselezionano la marcia successiva mentre quella attuale rimane innestata, consentendo cambi di marcia misurati in millisecondi. Un albero di trasmissione cavo in fibra di carbonio riduce la massa rotante, mentre il cambio si integra direttamente con il sistema di gestione della coppia del motore, eseguendo precisi blip o rilasci dell\'acceleratore a ogni cambio per mantenere il telaio in equilibrio e le gomme posteriori sotto controllo.'
+      },
+      'bugatti-engine': {
+        tag: 'Bugatti Veyron 16.4 SS \u00b7 Motore',
+        title: 'Quad-Turbo W16 8.0 L',
+        sub: '1.200 cv \u00b7 1.500 Nm \u00b7 10 radiatori \u00b7 16 cilindri',
+        body: 'Il W16 della Veyron Super Sport \u00e8 uno dei motori a combustione pi\u00f9 complessi mai messi in produzione di serie. Un W16 \u00e8 effettivamente due motori V8 ad angolo stretto che condividono un singolo albero motore \u2014 16 cilindri compressi in un blocco appena pi\u00f9 grande di un convenzionale V12. Quattro turbocompressori forzano l\'aria attraverso intercooler e dentro 64 valvole per produrre 1.200 cv e 1.500 Nm di coppia. Gestire il carico termico richiede 10 radiatori separati. A piena potenza il motore consuma carburante a circa 125 litri per 100 km, svuotando il serbatoio da 100 litri in circa 12 minuti. \u00c8 stato costruito non perch\u00e9 fosse sensato, ma perch\u00e9 Bugatti voleva dimostrare che fosse possibile.'
+      },
+      'bugatti-trans': {
+        tag: 'Bugatti Veyron 16.4 SS \u00b7 Trasmissione',
+        title: 'DSG a Doppia Frizione 7 marce',
+        sub: 'Sviluppato da Ricardo \u00b7 ~110 kg \u00b7 Cambi da 150 ms \u00b7 AWD',
+        body: 'Il DSG a 7 marce a doppia frizione della Veyron \u00e8 stato sviluppato da Ricardo Engineering appositamente per questa vettura \u2014 perch\u00e9 nessuna trasmissione esistente al mondo avrebbe potuto sopravvivere ai 1.500 Nm prodotti dal W16. L\'unit\u00e0 risultante pesa da sola circa 110 kg e cambia marcia in circa 150 millisecondi in modalit\u00e0 Sport. La potenza esce dal cambio e alimenta un sistema a trazione integrale basato su Haldex con differenziale centrale a controllo elettronico, che distribuisce continuamente la coppia tra gli assi per mantenere gestibili oltre 1.200 cv. Senza questo sistema, la Veyron sarebbe inguuidabile. Con esso, l\'auto ha stabilito un record del Guinness World a 431 km/h.'
+      },
+      'huayra-engine': {
+        tag: 'Pagani Huayra \u00b7 Motore',
+        title: 'AMG 6.0 L Biturbo V12',
+        sub: '730 cv \u00b7 1.000 Nm \u00b7 Costruito a mano ad Affalterbach',
+        body: 'La Huayra utilizza lo stesso V12 biturbo da 6,0 litri Mercedes-AMG M158 presente in tutta la famiglia Pagani, qui per\u00f2 tarato a 730 cv e 1.000 Nm. Ogni motore viene assemblato a mano presso la sede AMG di Affalterbach con la filosofia \'un uomo, un motore\' \u2014 un unico tecnico master costruisce l\'intera unit\u00e0 dal primo all\'ultimo bullone, firmando il proprio lavoro su una targhetta fissata al copritestata. Pagani ha specificato turbocompressori a geometria variabile per affinare la risposta all\'acceleratore ai bassi regimi, conferendo alla Huayra una flessibilit\u00e0 insolita per un\'auto di questo livello prestazionale. Il risultato \u00e8 un motore che pu\u00f2 borbottare tra le strade cittadine e detonare verso l\'orizzonte con uguale convinzione.'
+      },
+      'huayra-trans': {
+        tag: 'Pagani Huayra \u00b7 Trasmissione',
+        title: 'AMT Monofrizionale 7 marce',
+        sub: 'Unit\u00e0 Xtrac \u00b7 Palette \u00b7 Interni in titanio',
+        body: 'La Huayra utilizza una trasmissione automatizzata monofrizionale a 7 marce costruita da Xtrac, lo specialista britannico di trasmissioni motorsport i cui cambi hanno fatto parte della Formula 1 e dei prototipi Le Mans. A differenza di un\'unit\u00e0 a doppia frizione, un AMT monofrizionale interrompe momentaneamente la trazione durante ogni cambio \u2014 una scelta deliberata di Pagani, che sentiva che lo caratteristico \'scatto\' di ogni cambio marcia aggiungesse dramma e feedback che un DCT senza soluzione di continuit\u00e0 avrebbe eliminato. Interni in titanio mantengono basso il peso, e l\'intera unit\u00e0 \u00e8 calibrata da Pagani per adattarsi all\'erogazione di potenza del V12. Le palette dietro il volante consentono al pilota di prendere il controllo manuale; la vettura non scaler\u00e0 autonomamente a meno che il limitatore di giri non lo richieda.'
+      },
+      'ccx-engine': {
+        tag: 'Koenigsegg CCX \u00b7 Motore',
+        title: 'V8 4.7 L a Doppio Compressore',
+        sub: '806 cv \u00b7 900 cv su E85 \u00b7 Costruito da Koenigsegg',
+        body: 'La CCX \u00e8 alimentata da un V8 da 4,7 litri sviluppato internamente, sovralimentato da doppi compressori volumetrici \u2014 configurazione scelta da Koenigsegg rispetto alla turbocompressione per eliminare il lag e offrire una spinta istantanea e lineare. Con benzina standard da 91 ottani il motore produce 806 cv; passando al biocarburante E85 la potenza sale a 900 cv, senza alcuna modifica meccanica necessaria. Il motore \u00e8 stato specificamente progettato per funzionare con bioetanolo, conferendo alla CCX una credenziale di sostenibilit\u00e0 insolita per un\'auto di quest\'epoca. Un sistema di lubrificazione a carter secco consente di montare il motore molto in basso, a vantaggio del baricentro, e l\'intera unit\u00e0 \u00e8 considerata uno dei V8 a risposta naturale termicamente pi\u00f9 efficienti mai installati in un\'auto stradale.'
+      },
+      'ccx-trans': {
+        tag: 'Koenigsegg CCX \u00b7 Trasmissione',
+        title: 'Manuale 6 marce',
+        sub: 'Sviluppato in casa \u00b7 Trasmissione diretta \u00b7 Sincronizzatori in titanio',
+        body: 'In un momento in cui la maggior parte dei concorrenti si stava spostando verso sistemi a palette automatizzati, Koenigsegg dot\u00f2 la CCX di un tradizionale cambio manuale a 6 marce \u2014 una decisione guidata dal desiderio di dare al pilota la massima connessione meccanica con la vettura. Il cambio \u00e8 stato sviluppato internamente, con sincronizzatori in titanio che riducono il peso e migliorano la velocit\u00e0 di cambio. La ghiera \u00e8 precisa e a corsa corta, richiedendo ingressi accurati dal pilota piuttosto che tollerare imprecisioni. Il pedale della frizione richiede uno sforzo considerevole, promemoria che questa non \u00e8 un\'auto costruita per la comodit\u00e0 ma per il coinvolgimento. Ogni cambio marcia nella CCX \u00e8 un evento fisico, una transazione tra pilota e macchina condotta interamente nei termini del pilota.'
+      },
+      'chiron-engine': {
+        tag: 'Bugatti Chiron \u00b7 Motore',
+        title: 'Quad-Turbo W16 8.0 L',
+        sub: '1.500 cv \u00b7 1.600 Nm \u00b7 Quattro turbocompressori sequenziali',
+        body: 'La Chiron eredita e sviluppa significativamente l\'architettura W16 della Veyron, estraendo 1.500 cv e 1.600 Nm dallo stesso blocco da 8,0 litri attraverso un nuovo layout a quattro turbocompressori che opera in due fasi sequenziali: ai bassi regimi due turbo si avviano per una risposta immediata; oltre i 3.800 giri/min tutti e quattro si attivano simultaneamente per l\'assalto di potenza totale. Bielle in titanio, nuovi iniettori di carburante e un circuito di raffreddamento rivisto consentono al motore di sostenere la sua potenza di picco per periodi prolungati. Il risultato \u00e8 100 km/h da fermo in 2,4 secondi e 200 km/h in 6,1 \u2014 numeri che, anche un decennio dopo il lancio, rimangono genuinamente sbalorditivi.'
+      },
+      'chiron-trans': {
+        tag: 'Bugatti Chiron \u00b7 Trasmissione',
+        title: 'DSG a Doppia Frizione 7 marce',
+        sub: 'Sviluppato da Ricardo \u00b7 Gestisce 1.600 Nm \u00b7 AWD con diff Torsen',
+        body: 'La Chiron utilizza una versione sostanzialmente rivista del DSG a 7 marce a doppia frizione sviluppato da Ricardo dalla Veyron, completamente re-ingegnerizzata per gestire la coppia aggiuntiva del nuovo motore. Il cambio ora gestisce 1.600 Nm attraverso pacchi frizione pi\u00f9 robusti e software rivisto che pu\u00f2 prevedere l\'intenzione del guidatore dagli input simultanei di sterzo, acceleratore e freno. La potenza \u00e8 distribuita a tutte e quattro le ruote tramite un sistema AWD permanente con differenziale centrale Torsen. Nella guida normale la Chiron sembra quasi docile; premendo il pulsante \'EB\' sul volante il cambio si ricalibra completamente, riducendo i tempi di cambio e tenendo le marce pi\u00f9 a fondo nel regime.'
+      },
+      'f1-engine': {
+        tag: 'McLaren F1 \u00b7 Motore',
+        title: 'BMW S70/2 V12 6.1 L Aspirato',
+        sub: '627 cv \u00b7 651 Nm \u00b7 Nessun turbo \u2014 pura cilindrata',
+        body: 'Gordon Murray specific\u00f2 un motore aspirato per la F1 perch\u00e9 credeva che la sovralimentazione avrebbe compromesso l\'erogazione di potenza lineare e prevedibile che desiderava per la sua auto da strada perfetta. Paul Rosche della BMW Motorsport consegn\u00f2 l\'S70/2 \u2014 un V12 da 6,1 litri che produce 627 cv con una potenza specifica di 100 cv per litro, inaudita per un motore stradale nel 1992. Il blocco \u00e8 in lega di alluminio, le teste presentano quattro valvole per cilindro, e l\'intera unit\u00e0 pesa solo 266 kg \u2014 notevole per un V12 di questa cilindrata. Senza turbo lag, senza ondate di potenza improvvise, solo coppia pulita e crescente dal minimo fino ai 7.500 giri/min del limitatore, il V12 BMW \u00e8 ampiamente considerato uno dei migliori motori per auto stradali mai costruiti.'
+      },
+      'f1-trans': {
+        tag: 'McLaren F1 \u00b7 Trasmissione',
+        title: 'Manuale 6 marce',
+        sub: 'Montaggio trasversale \u00b7 Aste in titanio \u00b7 Posizione centrata',
+        body: 'Il cambio manuale a 6 marce della F1 \u00e8 montato trasversalmente davanti all\'asse posteriore, un assetto che contribuisce alla distribuzione del peso quasi perfetta dell\'auto. La leva del cambio \u00e8 posizionata a destra del sedile di guida centrale, con una ghiera a corsa corta lavorata con tolleranze millimetriche. Non esiste una modalit\u00e0 automatizzata, nessuna opzione paddle-shift \u2014 Gordon Murray le considerava distrazioni inutili. Il peso e la corsa del pedale della frizione sono calibrati per offrire il massimo feeling in velocit\u00e0, premiando il pilota che comprende il regime di potenza del motore. Ogni cambio \u00e8 un atto deliberato, e il cambio risponde a quella deliberatezza con una precisione meccanica che vent\'anni di progresso successivo hanno raramente migliorato.'
+      },
+      'p1-engine': {
+        tag: 'McLaren P1 \u00b7 Motore',
+        title: 'V8 Biturbo 3.8 L + Motore Elettrico',
+        sub: '903 cv combinati \u00b7 900 Nm \u00b7 Sistema ibrido IPAS',
+        body: 'Il gruppo motopropulsore della P1 abbina il V8 biturbo da 3,8 litri M838T di McLaren \u2014 qui tarato a 727 cv \u2014 con un motore elettrico da 176 cv montato tra il motore e il cambio, per una potenza di sistema combinata di 903 cv. Il motore elettrico, che attinge da un pacco batterie agli ioni di litio da 4,7 kWh, eroga la sua coppia massima istantaneamente, colmando il vuoto tra l\'input dell\'acceleratore e l\'avviamento del turbo. Il risultato \u00e8 un gruppo propulsore senza lag percepibile \u2014 solo spinta immediata e inesorabile da qualsiasi velocit\u00e0 in qualsiasi marcia. In modalit\u00e0 solo EV la P1 pu\u00f2 coprire circa 10 km con sola energia elettrica \u2014 un curioso e straordinario trucco per una hypercar da 903 cv.'
+      },
+      'p1-trans': {
+        tag: 'McLaren P1 \u00b7 Trasmissione',
+        title: 'SSG a Doppia Frizione 7 marce',
+        sub: 'DCT McLaren \u00b7 Cambi in <50 ms \u00b7 Palette derivate dalla corsa',
+        body: 'La P1 utilizza il Seamless Shift Gearbox di McLaren \u2014 un\'unit\u00e0 a doppia frizione a 7 marce sviluppata internamente e derivata direttamente dalla trasmissione della MP4-12C, ma ricalibrata per la coppia aggiuntiva del gruppo propulsore ibrido. \'Senza soluzione di continuit\u00e0\' si riferisce alla capacit\u00e0 del sistema di eseguire cambi di marcia senza alcuna interruzione percepibile della trazione, con un evento di cambio misurato in meno di 50 millisecondi. Le palette in fibra di carbonio dietro il volante attivano i cambi con lo stesso scatto tattile utilizzato nelle vetture di Formula 1 di McLaren. In modalit\u00e0 Race, il sistema tiene le marce fino al limitatore e rifiuta di scalare automaticamente \u2014 il pilota \u00e8 in assoluto controllo.'
+      }
+      ,
+      'gto-engine': {
+        tag: 'Ferrari 250 GTO \u00b7 Motore',
+        title: 'Colombo 3.0 L V12 Aspirato',
+        sub: '300 cv \u00b7 ~270 Nm \u00b7 Sei carburatori Weber 38DCN doppio corpo',
+        body: 'La 250 GTO \u00e8 spinta dal leggendario V12 a blocco corto Colombo, un\'unit\u00e0 aspirata da 3,0 litri derivata direttamente dal programma racing di Ferrari degli anni \'50 e \'60. Sei carburatori Weber 38DCN a doppio corpo alimentano dodici cilindri disposti a V di 60 gradi, ogni camera di combustione abbinata e lavorata a mano a Maranello. Il risultato \u00e8 300 cv a 7.500 giri/min \u2014 modesti sulla carta, ma erogati con una linearit\u00e0 e una risposta all\'acceleratore che i moderni motori sovralimentati possono solo approssimare. Il motore urla con un\'intensit\u00e0 operistica che non \u00e8 mai stata eguagliata nella storia delle auto stradali, raggiungendo il picco a poco meno di 8.000 giri/min con una purezza di nota che ne ha fatto uno dei suoni definitori del motorsport degli anni \'60. Sentirlo a piena potenza \u00e8 capire perch\u00e9 la 250 GTO \u00e8 considerata insostituibile.'
+      },
+      'gto-trans': {
+        tag: 'Ferrari 250 GTO \u00b7 Trasmissione',
+        title: 'Manuale 5 marce Tipo 508',
+        sub: 'Cancello aperto \u00b7 Rapporti ravvicinati \u00b7 Leva in alluminio',
+        body: 'La 250 GTO utilizza un cambio manuale a 5 marce a rapporti ravvicinati, il Tipo 508, sviluppato dal reparto corse di Ferrari. Il meccanismo di cambio a cancello aperto \u2014 caratteristico delle Ferrari da corsa di quest\'epoca \u2014 espone le forcelle e le aste del selettore, richiedendo al pilota di guidare fisicamente la leva tra posizioni precisamente definite. Non c\'è assistenza sincronizzata su tutte le marce; il blipping perfetto nelle scalate non \u00e8 una preferenza ma un requisito, e il cambio comunica ogni decisione attraverso il palmo del pilota con una diretta meccanicit\u00e0 che nessuna trasmissione moderna pu\u00f2 replicare.'
+      },
+      'laferrari-engine': {
+        tag: 'Ferrari LaFerrari \u00b7 Motore',
+        title: 'V12 6.3 L Aspirato + Motore Elettrico HY-KERS',
+        sub: '963 cv combinati \u00b7 ~900 Nm \u00b7 Fino a 9.250 giri/min \u00b7 KERS da F1',
+        body: 'Il gruppo motopropulsore della LaFerrari \u00e8 il progetto ingegneristico pi\u00f9 complesso di Ferrari per un\'auto stradale: un V12 aspirato da 6,3 litri ed 800 cv, il F140 FE, combinato con un motore elettrico HY-KERS da ulteriori 163 cv per un totale di 963 cv. Il V12 discende direttamente dal motore della Ferrari Enzo, elaborato dagli ingegneri delle unit\u00e0 di Formula 1: gira fino a 9.250 giri/min, pi\u00f9 in alto di quasi qualsiasi altro V12 stradale, con una curva di potenza quasi perfettamente piatta dai 5.000 giri al limitatore. Il sistema HY-KERS, derivato direttamente dal KERS di Formula 1, si carica frenando e consegna la sua coppia elettrica esattamente dove il pilota ne ha bisogno \u2014 non come misura di risparmio carburante, ma come arma di prestazione.'
+      },
+      'laferrari-trans': {
+        tag: 'Ferrari LaFerrari \u00b7 Trasmissione',
+        title: 'F1 DCT a Doppia Frizione 7 marce',
+        sub: 'Con Getrag \u00b7 Logica F1 \u00b7 Cambi in <100 ms \u00b7 e-Diff3',
+        body: 'La LaFerrari utilizza una trasmissione a doppia frizione a 7 marce sviluppata con Getrag, calibrata con software derivato dal team di Formula 1 di Ferrari. Il cambio opera in quattro modalit\u00e0 \u2014 Strada, Sport, Race ed ESC Off \u2014 ciascuna rimuovendo progressivamente l\'intervento elettronico. In modalit\u00e0 Race, i cambi avvengono in meno di 100 millisecondi e il sistema gestisce attivamente la coppia in coordinazione con il motore elettrico HY-KERS, il differenziale e-Diff3 e il controllo di trazione F1-Trac. L\'integrazione \u00e8 cos\u00ec completa che gruppo motopropulsore, telaio e aerodinamica operano come un unico sistema \u2014 la LaFerrari non cambia semplicemente marcia, si riconfigura.'
+      }
+      } // end it
+    };
+
+    // ── Modal open/close ─────────────────────────────────────────────
+    const backdrop = document.getElementById('modal-backdrop');
+    const modalClose = document.getElementById('modal-close');
+
+    function openModal(key) {
+      const d = (MODAL_DATA[currentLang] || MODAL_DATA.en)[key];
+      if (!d) return;
+      document.getElementById('modal-tag').textContent   = d.tag;
+      document.getElementById('modal-title').textContent = d.title;
+      document.getElementById('modal-sub').textContent   = d.sub;
+      document.getElementById('modal-body').textContent  = d.body;
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.spec-row.clickable').forEach(row => {
+      row.addEventListener('click', () => openModal(row.dataset.modal));
+    });
+
+    modalClose.addEventListener('click', closeModal);
+
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+
+  <script>
+    // ── Translations ─────────────────────────────────────────────────
+    const TRANSLATIONS = {
+      en: {
+        'nav-home':            'Home',
+        'nav-brands':          'Brands',
+        'home-eyebrow':        'Hypercar Wiki',
+        'home-heading':        'Which brand do you<br>want to <span>explore?</span>',
+        'home-sub':            'Select a manufacturer below to browse their machines.',
+        'home-dev':            'This site is always in development — we take advice on the cars you want to see added here!',
+        'tile-count':          '2 Cars Listed',
+        'tile-cta':            'Explore',
+        'tile-origin-pagani':  'Modena, Italy \u00b7 Est. 1992',
+        'tile-origin-koenigsegg': '\u00c4ngelholm, Sweden \u00b7 Est. 1994',
+        'tile-origin-bugatti': 'Molsheim, France \u00b7 Est. 1909',
+        'tile-origin-mclaren': 'Woking, England \u00b7 Est. 1963',
+        'back-btn':            'All Brands',
+        'eyebrow-pagani':      'Manufacturer \u00b7 Modena, Italy',
+        'eyebrow-koenigsegg':  'Manufacturer \u00b7 \u00c4ngelholm, Sweden',
+        'eyebrow-bugatti':     'Manufacturer \u00b7 Molsheim, France',
+        'eyebrow-mclaren':     'Manufacturer \u00b7 Woking, England',
+        'tile-origin-ferrari': 'Maranello, Italy \u00b7 Est. 1947',
+        'eyebrow-ferrari':     'Manufacturer \u00b7 Maranello, Italy',
+        'spec-engine':         'Engine',
+        'spec-traction':       'Traction',
+        'spec-maxspeed':       'Max Speed',
+        'ai-huayra': "The Huayra's cockpit is a theatre of obsessive detail — titanium bezels frame every instrument, each one machined to tolerances that would satisfy a Swiss watchmaker. Four gull-wing doors open to reveal a cabin draped in Alcantara and hand-stitched leather, with exposed carbon fibre weave catching the light at every angle. The centrepiece is an open-gate gear selector, a deliberate nod to the classic Italian sports cars that inspired Horacio Pagani's career. An eight-spoke steering wheel, wrapped in leather and polished aluminium, frames an analogue instrument cluster that tells you everything you need to know and nothing you don't — a philosophy of purposeful beauty that runs through every centimetre of this extraordinary machine.",
+        'ai-utopia': "The Pagani Utopia's cockpit is a masterwork of bespoke Italian craftsmanship, where every surface is draped in the finest Poltrona Frau leather and punctuated by hand-machined aluminium and exposed carbon fibre. The dashboard is deliberately analog — a cluster of vintage-inspired gauges and polished toggle switches that pay homage to the golden age of motorsport while remaining perfectly legible at speed. Twin bucket seats, shaped with almost sculptural precision, cradle the occupant in hand-stitched hide, while a titanium gear selector sits in the centre console like a piece of fine jewellery. Every millimetre has been considered, every material chosen for both sensation and longevity — this is Horacio Pagani's obsession made physical.",
+        'ai-ccx': "The CCX's cockpit is stripped to pure function — a reflection of Koenigsegg's founding philosophy that nothing should exist in a racing machine unless it serves the driver. Carbon fibre is omnipresent: floor, dashboard, door panels, even the instrument bezels, all visible and unapologetic. The low, wrap-around dashboard houses analogue instruments and a precise cluster of toggle switches, each placed within reach without requiring the driver to leave the wheel. A compact gear lever rises from the transmission tunnel, offering direct mechanical engagement with the 6-speed gearbox. The CCX does not seduce with comfort — it demands commitment, and rewards those who give it entirely.",
+        'ai-agera': "Inside the Agera RS, Koenigsegg has created a cockpit that feels less like a car interior and more like a hand-tailored suit — perfectly fitted, unerringly purposeful, and built from materials that aerospace engineers would envy. Every surface is finished in customer-specified Alcantara and leather, while polished carbon fibre panels remind you that the structure surrounding you was laid by hand, fibre by fibre. The minimalist dashboard presents a bespoke digital display and a tight cluster of machined aluminium switchgear, each control placed exactly where instinct says it should be. It is a cabin of radical intimacy — the driver sits so close to the mechanical heart of the car that the boundary between man and machine dissolves entirely.",
+        'ai-veyron': "The Bugatti Veyron's interior represents French grand luxe at its most unapologetic, with hand-selected horsehide leather, polished aluminium inlays, and lacquered trim panels that Bugatti's Atelier team will specify in virtually any combination the owner desires — a process overseen with museum-level precision. The sweeping dashboard curves from door to door in a single elegant arc, housing an analogue speedometer calibrated to 420 km/h alongside a full suite of auxiliary gauges, all framed in machined metal bezels that catch the light like fine silverware. Two deeply bolstered sport seats envelop driver and passenger in upholstery so supple it borders on decadent, while the aluminium-dominated centre console is executed with a precision that feels more Swiss watchmaker than automotive. It is opulence at 431 km/h — proof that Bugatti considers excess not a sin, but an art form.",
+        'ai-chiron': 'The Chiron\'s cabin is Bugatti\'s finest expression of the "Art de Vivre" philosophy — a space that fuses the precision of a Swiss movement with the opulence of a French maison. The horseshoe-shaped centre console, finished in polished aluminium, sweeps from dashboard to rear in one fluid, unbroken gesture. Leather — sourced from up to 16 individual hides — covers nearly every surface, with over 17 metres of hand-stitched seams visible throughout the interior. The driver faces a digital central display flanked by analogue dials, while the seat, developed in partnership with Recaro, can be adjusted to a degree of precision that borders on surgical. This is what 1,500 hp feels like when dressed in couture.',
+        'ai-f1': "The McLaren F1's cabin is the work of designer Peter Stevens and ergonomics engineer Ron Ayers — a space built around a single obsession: the driver. A central driving position places the pilot equidistant from both door sills, with two passenger seats set slightly behind and to each side, a layout borrowed directly from Formula 1 philosophy. The entire interior is lined in bespoke Connolly leather and Wilton carpet, with a dashboard so driver-focused that every switch falls naturally to hand. Gordon Murray famously heat-lined the engine bay with gold foil for its thermal properties — and the same obsessive attention to material and detail permeates every surface the driver touches. Nothing is there by accident. Nothing is there without purpose.",
+        'ai-p1': "The P1's cabin distils the essence of McLaren's Formula 1 heritage into a road car with remarkable precision — everything is carbon fibre, alcantara, and polished aluminium, arranged not for show but for function. The low seating position places the driver deep within the MonoCage carbon tub, with a steering wheel derived directly from the McLaren MP4-series race cars: flat-bottomed, festooned with switches, and sized to clear the driver's thighs. An IRIS infotainment screen sits centrally, but it is secondary — the real communication happens through a digital instrument cluster that reconfigures itself between road and Race modes. In Race mode the suspension lowers, the active rear wing rises to generate 600 kg of downforce, and the cabin strips itself of distraction. The P1 does not ask you to sit in it. It asks you to wear it.",
+        'ai-gto': "The 250 GTO's cabin makes no concession to comfort — a raw, riveted aluminium shell hosts the bare essentials of competition: a large-diameter Nardi steering wheel, a polished aluminium gear lever rising from a simple open gate, and a binnacle housing only the instruments the driver needs and nothing else. The seats are thin, body-hugging buckets trimmed in leather, bolted directly to the floor; there is no insulation, no sound deadening, no carpet worth speaking of. The smell is of warm metal, fuel, and oil — the honest scent of a machine built entirely for the racetrack but granted dispensation to use the road. Fewer than 39 were built, and the intimacy of this cockpit is the reason every surviving example is considered one of the most important automobiles ever created.",
+        'ai-laferrari': "The LaFerrari's cabin arrives at a precise crossroads between racing machine and luxury object — carbon fibre is everywhere, yes, but so is the finest Alcantara, stitched with a precision that Ferrari's Atelier di Personalizzazione obsesses over for each individual car. The driving position is supine, almost recumbent, placing the driver low and close to the road as in a Formula 1 car, with a fixed steering wheel and adjustable pedals — the driver fits the car, not the other way around. A fully digital instrument cluster curves to follow the steering wheel's sweep, reconfiguring itself between Strada, Sport, Race, and the fully unleashed eSP modes. The steering wheel itself is an object of extraordinary complexity — carbon fibre shift paddles, the manettino dial, hybrid system controls, and Ferrari's signature yellow starter button all within millimetres of the driver's thumbs. This is the distillation of sixty years of Formula 1 engineering, made driveable.",
+      },
+      it: {
+        'nav-home':            'Home',
+        'nav-brands':          'Brand',
+        'home-eyebrow':        'Hypercar Wiki',
+        'home-heading':        'Quale brand vuoi<br><span>esplorare?</span>',
+        'home-sub':            'Seleziona un costruttore per sfogliare le sue vetture.',
+        'home-dev':            'Questo sito \u00e8 sempre in sviluppo \u2014 accettiamo consigli sulle auto che volete vedere aggiunte!',
+        'tile-count':          '2 Auto Elencate',
+        'tile-cta':            'Esplora',
+        'tile-origin-pagani':  'Modena, Italia \u00b7 Est. 1992',
+        'tile-origin-koenigsegg': '\u00c4ngelholm, Svezia \u00b7 Est. 1994',
+        'tile-origin-bugatti': 'Molsheim, Francia \u00b7 Est. 1909',
+        'tile-origin-mclaren': 'Woking, Inghilterra \u00b7 Est. 1963',
+        'back-btn':            'Tutti i Brand',
+        'eyebrow-pagani':      'Costruttore \u00b7 Modena, Italia',
+        'eyebrow-koenigsegg':  'Costruttore \u00b7 \u00c4ngelholm, Svezia',
+        'eyebrow-bugatti':     'Costruttore \u00b7 Molsheim, Francia',
+        'eyebrow-mclaren':     'Costruttore \u00b7 Woking, Inghilterra',
+        'tile-origin-ferrari': 'Maranello, Italia \u00b7 Est. 1947',
+        'eyebrow-ferrari':     'Costruttore \u00b7 Maranello, Italia',
+        'spec-engine':         'Motore',
+        'spec-traction':       'Trazione',
+        'spec-maxspeed':       'Vel. Massima',
+        'ai-huayra': "L'abitacolo della Huayra \u00e8 un teatro di dettagli ossessivi: cornici in titanio inquadrano ogni strumento, ognuno lavorato con tolleranze degne di un orologiaio svizzero. Quattro porte ad ala di gabbiano si aprono su un abitacolo rivestito di Alcantara e pelle cucita a mano, con trame di fibra di carbonio a vista che catturano la luce da ogni angolazione. Il pezzo centrale \u00e8 una ghiera del cambio a cancello aperto, un omaggio deliberato alle classiche sportive italiane che hanno ispirato la carriera di Horacio Pagani. Un volante a otto razze, avvolto in pelle e alluminio lucidato, incornicia una strumentazione analogica che ti dice tutto ci\u00f2 che devi sapere e nient'altro \u2014 una filosofia di bellezza consapevole che pervade ogni centimetro di questa straordinaria vettura.",
+        'ai-utopia': "L'abitacolo della Pagani Utopia \u00e8 un capolavoro di artigianalità italiana su misura, dove ogni superficie \u00e8 drappeggiata nel pregiato cuoio Poltrona Frau e impreziosita da alluminio lavorato a mano e fibra di carbonio a vista. Il cruscotto \u00e8 deliberatamente analogico: un insieme di quadranti ispirati al vintage e interruttori a levetta lucidati che rendono omaggio all'et\u00e0 d'oro del motorsport. Due sedili avvolgenti abbracciano l'occupante in pelle cucita a mano, mentre una leva del cambio in titanio siede nella console centrale come un pezzo di gioielleria pregiata. Ogni millimetro \u00e8 stato considerato, ogni materiale scelto per la sensazione e la longevit\u00e0 \u2014 questa \u00e8 l'ossessione di Horacio Pagani resa fisica.",
+        'ai-ccx': "L'abitacolo della CCX \u00e8 ridotto alla pura funzione \u2014 riflesso della filosofia fondatrice di Koenigsegg che nulla dovrebbe esistere in una macchina da corsa se non serve il pilota. La fibra di carbonio \u00e8 onnipresente: pavimento, cruscotto, pannelli delle portiere, persino le cornici degli strumenti, tutto visibile e senza compromessi. Il basso cruscotto avvolgente ospita strumentazioni analogiche e un preciso gruppo di interruttori a levetta, ciascuno posizionato a portata di mano. Una compatta leva del cambio emerge dal tunnel della trasmissione, offrendo un contatto meccanico diretto con il cambio a 6 marce. La CCX non seduce con il comfort \u2014 esige impegno, e ricompensa coloro che lo danno completamente.",
+        'ai-agera': "All'interno dell'Agera RS, Koenigsegg ha creato un abitacolo che sembra meno l'interno di un'auto e pi\u00f9 un abito su misura \u2014 perfettamente calzante, infallibilmente funzionale, e costruito con materiali che gli ingegneri aerospaziali invidierebbero. Ogni superficie \u00e8 rifinita in Alcantara e pelle specificate dal cliente, mentre i pannelli in fibra di carbonio lucidato ricordano che la struttura che circonda il pilota \u00e8 stata posata a mano, fibra per fibra. Il minimalista cruscotto presenta un display digitale su misura e un compatto gruppo di comandi in alluminio lavorato. \u00c8 un abitacolo di intimit\u00e0 radicale \u2014 il pilota siede cos\u00ec vicino al cuore meccanico dell'auto che il confine tra uomo e macchina si dissolve completamente.",
+        'ai-veyron': "L'interno della Bugatti Veyron rappresenta il grand luxe francese nella sua forma pi\u00f9 sfrontata, con pelle di cavallo selezionata a mano, intarsi in alluminio lucidato e pannelli di rivestimento verniciati che il team Atelier di Bugatti specifica in praticamente qualsiasi combinazione il proprietario desideri. Il cruscotto panoramico si incurva da porta a porta in un unico arco elegante, ospitando un tachimetro analogico calibrato fino a 420 km/h. Due sedili sport profondamente avvolgenti abbracciano pilota e passeggero in una tappezzeria cos\u00ec morbida da rasentare il decadente. \u00c8 opulenza a 431 km/h \u2014 la prova che Bugatti considera l'eccesso non un peccato, ma una forma d'arte.",
+        'ai-chiron': "L'abitacolo della Chiron \u00e8 la migliore espressione di Bugatti della filosofia 'Art de Vivre' \u2014 uno spazio che fonde la precisione di un movimento svizzero con l'opulenza di una maison francese. La console centrale a forma di ferro di cavallo, rifinita in alluminio lucidato, scorre dal cruscotto al posteriore in un unico gesto fluido. La pelle copre quasi ogni superficie, con oltre 17 metri di cuciture a mano visibili. Il pilota si trova di fronte a un display digitale centrale affiancato da quadranti analogici, mentre il sedile, sviluppato con Recaro, pu\u00f2 essere regolato con una precisione che rasenta il chirurgico. Questo \u00e8 ci\u00f2 che sembrano 1.500 cv quando sono vestiti in haute couture.",
+        'ai-f1': "L'abitacolo della McLaren F1 \u00e8 opera del designer Peter Stevens e dell'ingegnere ergonomico Ron Ayers \u2014 uno spazio costruito attorno a un'unica ossessione: il pilota. Una posizione di guida centrale posiziona il pilota equidistante da entrambi i bordi delle portiere, con due sedili passeggero leggermente arretrati e ai lati, un layout mutuato direttamente dalla Formula 1. L'intero interno \u00e8 rivestito in pelle Connolly su misura e moquette Wilton, con un cruscotto cos\u00ec orientato al pilota che ogni interruttore cade naturalmente a portata di mano. Gordon Murray rivest\u00ec famosamente il vano motore con lamina d'oro per le sue propriet\u00e0 termiche \u2014 la stessa ossessiva attenzione al dettaglio pervade ogni superficie che il pilota tocca. Niente \u00e8 l\u00ec per caso.",
+        'ai-p1': "L'abitacolo della P1 distilla l'essenza dell'eredit\u00e0 di Formula 1 della McLaren in una vettura stradale con notevole precisione \u2014 tutto \u00e8 fibra di carbonio, alcantara e alluminio lucidato, disposto non per ostentazione ma per funzione. La posizione di seduta bassa colloca il pilota in profondit\u00e0 all'interno della vasca in carbonio MonoCage, con un volante derivato direttamente dalle auto da corsa McLaren MP4: piatto in basso, costellato di interruttori. Uno schermo IRIS siede centralmente, ma \u00e8 secondario \u2014 la vera comunicazione avviene attraverso una strumentazione digitale che si riconfigura tra le modalit\u00e0 strada e Race. In modalit\u00e0 Race le sospensioni si abbassano, l'ala posteriore attiva si alza per generare 600 kg di deportanza, e l'abitacolo si spoglia di ogni distrazione. La P1 non ti chiede di sederti al suo interno. Ti chiede di indossarla.",
+        'ai-gto': "L'abitacolo della 250 GTO non fa alcuna concessione al comfort \u2014 una scocca grezza in alluminio rivettato ospita lo stretto necessario della competizione: un grande volante Nardi, una leva del cambio in alluminio lucidato che emerge da una semplice ghiera aperta, e una plancia con solo gli strumenti indispensabili. I sedili sono sottili, a barchetta in cuoio, imbullonati direttamente al pavimento; non c'\u00e8 isolamento, non c'\u00e8 insonorizzazione degna di questo nome. L'odore \u00e8 di metallo caldo, carburante e olio \u2014 il profumo onesto di una macchina costruita interamente per la pista ma autorizzata a percorrere la strada. Ne furono costruite meno di 39, e l'intimit\u00e0 di questo abitacolo \u00e8 la ragione per cui ogni esemplare sopravvissuto \u00e8 considerato una delle automobili pi\u00f9 importanti mai create.",
+        'ai-laferrari': "L'abitacolo della LaFerrari arriva a un preciso incrocio tra macchina da corsa e oggetto di lusso \u2014 la fibra di carbonio \u00e8 ovunque, certo, ma lo \u00e8 anche il raffinato Alcantara, cucito con la precisione che l'Atelier di Personalizzazione di Ferrari cura ossessivamente per ogni singola vettura. La posizione di guida \u00e8 supina, quasi reclinata, ponendo il pilota basso e vicino alla strada come in una Formula 1, con volante fisso e pedali regolabili \u2014 \u00e8 il pilota che si adatta all'auto, non viceversa. Una strumentazione completamente digitale si incurva seguendo il profilo del volante, riconfigurandosi tra le modalit\u00e0 Strada, Sport, Race e la scatenata eSP. Il volante stesso \u00e8 un oggetto di straordinaria complessit\u00e0: palette del cambio in fibra di carbonio, la manettino, i controlli del sistema ibrido e il caratteristico pulsante di avviamento giallo di Ferrari tutti a pochi millimetri dai pollici del pilota. Questa \u00e8 la sintesi di sessant'anni di ingegneria Formula 1, resa guidabile.",
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = TRANSLATIONS[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (t[key] !== undefined) el.textContent = t[key];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.dataset.i18nHtml;
+        if (t[key] !== undefined) el.innerHTML = t[key];
+      });
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLang(btn.dataset.lang));
+    });
+  </script>
+
+</body>
+</html>
